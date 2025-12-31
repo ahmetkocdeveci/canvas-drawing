@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HTML5 Canvas Drawing</title>
+    <link rel="icon" href="https://fav.farm/🔥" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lexend+Deca:wght@100..900&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: black;
+        font-family: "Red Hat Display", sans-serif;
+      }
+
+      .start {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+        cursor: crosshair;
+        text-align: center;
+        user-select: none; 
+        -webkit-user-select: none;
+        animation: fadeIn 2s ease-in-out; 
+        transition: opacity 1s ease-out, background-color 0s linear; 
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .hidden {
+        opacity: 0;
+        background-color: transparent;
+        pointer-events: none; 
+      }
+
+      h1 { 
+        margin-bottom: 10px; 
+        color: #BADA55; 
+        font-family: "Caveat", cursive; 
+        font-size: 3.5rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+      }
+      
+      h3 { 
+        margin: 5px; 
+        font-weight: 300; 
+        color: #ddd; 
+        font-family: "Red Hat Display", sans-serif;
+        font-size: 1.2rem;
+        letter-spacing: 1px;
+      }
+      
+      h3:last-child {
+        margin-top: 20px;
+        font-size: 1rem;
+        opacity: 0.8;
+        font-style: italic;
+      }
+
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="start">
+      <h1>welcome to my canvas drawing app!</h1>
+      <h3>use your creativity and release your inner artist!</h3>
+      <h3>(click anywhere to start drawing)</h3>
+    </section>
+
+    <canvas id="draw" width="800" height="800"></canvas>
+
+    <script>
+      const canvas = document.querySelector("#draw");
+      const ctx = canvas.getContext("2d");
+      const startScreen = document.querySelector(".start");
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      ctx.strokeStyle = "#BADA55";
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 20;
+
+      let isDrawing = false;
+      let lastX = 0;
+      let lastY = 0;
+      let hue = 0;
+      let direction = true;
+
+      function draw(e) {
+        if (!isDrawing) return;
+        
+        ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+
+        hue++;
+        if (hue >= 360) hue = 0;
+        
+        if (ctx.lineWidth >= 100 || ctx.lineWidth <= 1) {
+          direction = !direction;
+        }
+
+        if (direction) {
+          ctx.lineWidth++;
+        } else {
+          ctx.lineWidth--;
+        }
+      }
+
+      function startDrawing(e) {
+        isDrawing = true;
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+      }
+
+      startScreen.addEventListener("mousedown", (e) => {
+        startScreen.classList.add("hidden");
+        startDrawing(e);
+      });
+
+      canvas.addEventListener("mousedown", startDrawing);
+      canvas.addEventListener("mousemove", draw);
+      canvas.addEventListener("mouseup", () => (isDrawing = false));
+      canvas.addEventListener("mouseout", () => (isDrawing = false));
+      
+      window.addEventListener('resize', () => {
+         canvas.width = window.innerWidth;
+         canvas.height = window.innerHeight;
+         ctx.lineJoin = "round";
+         ctx.lineCap = "round";
+         ctx.lineWidth = 20; 
+      });
+    </script>
+  </body>
+</html>
